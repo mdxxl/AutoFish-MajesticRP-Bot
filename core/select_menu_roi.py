@@ -127,11 +127,9 @@ def select_menu_roi(delay=2):
         sct_img = sct.grab(monitor)
         screenshot = np.array(sct_img)
 
-    # BGRA -> BGR
     original = cv2.cvtColor(screenshot, cv2.COLOR_BGRA2BGR)
     h_screen, w_screen = original.shape[:2]
 
-    # Состояние мыши
     drag_state = {
         "selecting": False,
         "x1": 0, "y1": 0,
@@ -179,19 +177,16 @@ def select_menu_roi(delay=2):
             x2 = max(drag_state["x1"], drag_state["x2"])
             y2 = max(drag_state["y1"], drag_state["y2"])
 
-            # Затемнение фона
             mask = np.zeros_like(display)
             mask[y1:y2, x1:x2] = display[y1:y2, x1:x2]
             dimmed = cv2.addWeighted(display, 0.35, mask, 0.65, 0)
             dimmed[y1:y2, x1:x2] = display[y1:y2, x1:x2]
             display = dimmed
 
-            # Рамка выбора
             cv2.rectangle(display, (x1, y1), (x2, y2), (0, 255, 128), 2)
             cv2.putText(display, f"{x2 - x1}x{y2 - y1} px", (x1, max(20, y1 - 8)),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 128), 2)
 
-        # Информационная плашка сверху
         banner_h = 75
         banner = np.zeros((banner_h, w_screen, 3), dtype=np.uint8)
         banner[:] = (20, 20, 20)
@@ -207,7 +202,6 @@ def select_menu_roi(delay=2):
         cv2.imshow(win_name, display)
         key = cv2.waitKey(20) & 0xFF
 
-        # ENTER (13) или SPACE (32) — подтверждение
         if key in [13, 32]:
             if drag_state["has_selection"]:
                 rx1 = min(drag_state["x1"], drag_state["x2"])
@@ -232,7 +226,6 @@ def select_menu_roi(delay=2):
             else:
                 print("[!] Сначала выделите область меню снаряжения мышкой (зажмите ЛКМ и потяните)!")
 
-        # ESC (27) или Q — отмена
         elif key in [27, ord('q'), ord('Q')]:
             print("[x] Выбор области нижнего меню отменен.")
             break

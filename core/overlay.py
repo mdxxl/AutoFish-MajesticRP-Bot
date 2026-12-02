@@ -24,7 +24,6 @@ try:
 except ImportError:
     from core.bot_bridge import get_bridge
 
-# ================= WIN32 API =================
 user32 = ctypes.windll.user32
 LONG_PTR = ctypes.c_int64
 
@@ -86,11 +85,9 @@ class FishingOverlay(QWidget):
         self._init_ui()
         self._connect_signals()
 
-        # Применяем координаты и размер
         self.move(self.cfg.get("x", 2134), self.cfg.get("y", 398))
         self.resize(self.cfg.get("width", 414), self.cfg.get("height", 355))
 
-        # Настраиваем Win32 стили
         self.update_window_styles()
 
         # Локальный таймер для периодической проверки хоткея F3 (переключение режима кликов)
@@ -154,11 +151,9 @@ class FishingOverlay(QWidget):
             pass
 
     def _init_ui(self):
-        # Главный контейнер
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(4, 4, 4, 4)
 
-        # Фоновый фрейм с тёмной темой и скруглением
         self.bg_frame = QFrame(self)
         self.bg_frame.setObjectName("bgFrame")
         self.bg_frame.setStyleSheet("""
@@ -169,7 +164,6 @@ class FishingOverlay(QWidget):
             }
         """)
 
-        # Тень для эффекта глубины
         shadow = QGraphicsDropShadowEffect(self)
         shadow.setBlurRadius(16)
         shadow.setColor(QColor(0, 0, 0, 170))
@@ -180,13 +174,9 @@ class FishingOverlay(QWidget):
         bg_layout.setContentsMargins(12, 10, 12, 10)
         bg_layout.setSpacing(8)
 
-        # -------------------------------------------------------------
-        # 1. ШАПКА ОКНА (Заголовок и статус)
-        # -------------------------------------------------------------
         header_layout = QHBoxLayout()
         header_layout.setContentsMargins(0, 0, 0, 0)
 
-        # Название по центру/слева
         self.title_label = QLabel("⚡ MajesticFish [ACTIVE]")
         self.title_label.setStyleSheet("""
             QLabel {
@@ -199,7 +189,6 @@ class FishingOverlay(QWidget):
         header_layout.addWidget(self.title_label)
         header_layout.addStretch()
 
-        # Бейдж статуса справа
         self.badge_status = QLabel("РАБОТАЕТ")
         self.badge_status.setStyleSheet("""
             QLabel {
@@ -217,21 +206,15 @@ class FishingOverlay(QWidget):
 
         bg_layout.addLayout(header_layout)
 
-        # -------------------------------------------------------------
-        # 2. ТРИ КАРТОЧКИ СТАТИСТИКИ (ПОЙМАНО / ОТПУЩЕНО / РЕЖИМ)
-        # -------------------------------------------------------------
         cards_layout = QHBoxLayout()
         cards_layout.setSpacing(6)
 
-        # Карточка 1: Поймано (В садок)
         card_caught, self.lbl_caught_val = self._create_metric_card(
             "ВЫЛОВЛЕНО", "0 шт.", "#ffffff"
         )
-        # Карточка 2: Отпущено (+1 EX)
         card_released, self.lbl_released_val = self._create_metric_card(
             "ОТПУЩЕНО", "0 шт.", "#2ed573"
         )
-        # Карточка 3: Текущий режим
         card_mode, self.lbl_mode_val = self._create_metric_card(
             "РЕЖИМ (F9)", "Забрать", "#ffffff"
         )
@@ -241,9 +224,6 @@ class FishingOverlay(QWidget):
         cards_layout.addWidget(card_mode)
         bg_layout.addLayout(cards_layout)
 
-        # -------------------------------------------------------------
-        # 3. ТЕРМИНАЛ ЛОГОВ (ЦВЕТНАЯ КОНСОЛЬ)
-        # -------------------------------------------------------------
         self.log_console = QTextBrowser()
         self.log_console.setOpenExternalLinks(False)
         self.log_console.setStyleSheet("""
@@ -274,13 +254,9 @@ class FishingOverlay(QWidget):
         """)
         bg_layout.addWidget(self.log_console, stretch=1)
 
-        # -------------------------------------------------------------
-        # 5. НИЖНЯЯ ПАНЕЛЬ УПРАВЛЕНИЯ И ХОТКЕЕВ
-        # -------------------------------------------------------------
         bottom_layout = QHBoxLayout()
         bottom_layout.setSpacing(8)
 
-        # Кнопка Пауза / Старт
         self.btn_pause = QPushButton("⏸ Пауза (F5)")
         self.btn_pause.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_pause.setStyleSheet("""
@@ -305,7 +281,6 @@ class FishingOverlay(QWidget):
         self.btn_pause.clicked.connect(self._on_pause_clicked)
         bottom_layout.addWidget(self.btn_pause, 1)
 
-        # Бейдж хоткеев
         self.lbl_hotkeys = QLabel("🗲 F9: Режим | F3: Окно")
         self.lbl_hotkeys.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_hotkeys.setStyleSheet("""
@@ -324,9 +299,6 @@ class FishingOverlay(QWidget):
 
         bg_layout.addLayout(bottom_layout)
 
-        # -------------------------------------------------------------
-        # 6. СТРОКА СТАТУСА РЕЖИМА КЛИКОВ (СКВОЗНОЙ / ПЕРЕМЕЩЕНИЕ)
-        # -------------------------------------------------------------
         self.lbl_mode_status = QLabel()
         self.lbl_mode_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_mode_status.setStyleSheet("""
@@ -432,7 +404,6 @@ class FishingOverlay(QWidget):
             cursor.removeSelectedText()
             cursor.deleteChar()
 
-        # Автоскролл вниз
         self.log_console.verticalScrollBar().setValue(
             self.log_console.verticalScrollBar().maximum()
         )
@@ -442,13 +413,11 @@ class FishingOverlay(QWidget):
         self.is_running = is_running
         self.game_active = game_active
 
-        # Обновляем кнопку
         if is_running:
             self.btn_pause.setText("⏸ Пауза (F5)")
         else:
             self.btn_pause.setText("▶ Старт (F5)")
 
-        # Обновляем бейдж и заголовок
         if not is_running:
             self.badge_status.setText("ПАУЗА")
             self.badge_status.setStyleSheet("""
@@ -515,9 +484,6 @@ class FishingOverlay(QWidget):
         bridge = get_bridge()
         bridge.sig_request_toggle_running.emit()
 
-    # -------------------------------------------------------------
-    # Перетаскивание окна мышкой (только когда click-through выключен)
-    # -------------------------------------------------------------
     def mousePressEvent(self, event):
         if not self.click_through and event.button() == Qt.MouseButton.LeftButton:
             self.is_dragging = True

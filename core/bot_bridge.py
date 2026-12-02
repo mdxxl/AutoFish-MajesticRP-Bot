@@ -19,15 +19,12 @@ class BotBridge(QObject):
     # Обновление прогресса садка: current, max_capacity
     sig_progress_updated = pyqtSignal(int, int)
     
-    # Телеметрия действия
     sig_telemetry = pyqtSignal(str)
     
-    # Запросы от интерфейса к движку бота
     sig_request_toggle_running = pyqtSignal()
     sig_request_toggle_mode = pyqtSignal()
     sig_request_stop = pyqtSignal()
 
-# Глобальный экземпляр моста
 bridge: BotBridge | None = None
 
 def get_bridge() -> BotBridge:

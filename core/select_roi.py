@@ -44,11 +44,9 @@ def select_roi(delay=2):
         sct_img = sct.grab(monitor)
         screenshot = np.array(sct_img)
 
-    # BGRA -> BGR
     original = cv2.cvtColor(screenshot, cv2.COLOR_BGRA2BGR)
     h_screen, w_screen = original.shape[:2]
 
-    # Состояние мыши
     drag_state = {
         "selecting": False,
         "x1": 0, "y1": 0,
@@ -75,7 +73,6 @@ def select_roi(delay=2):
             drag_state["selecting"] = False
             drag_state["x2"] = x
             drag_state["y2"] = y
-            # Проверяем, что рамка не нулевая
             if abs(drag_state["x2"] - drag_state["x1"]) > 10 and abs(drag_state["y2"] - drag_state["y1"]) > 10:
                 drag_state["has_selection"] = True
 
@@ -90,7 +87,6 @@ def select_roi(delay=2):
     while True:
         display = original.copy()
 
-        # Если есть выделение или пользователь тянет мышь:
         if drag_state["selecting"] or drag_state["has_selection"]:
             rx1 = min(drag_state["x1"], drag_state["x2"])
             ry1 = min(drag_state["y1"], drag_state["y2"])
@@ -100,17 +96,13 @@ def select_roi(delay=2):
             rw = rx2 - rx1
             rh = ry2 - ry1
 
-            # Затемняем область вне выделения (эффект ножниц Windows)
             overlay = display.copy()
             dark_mask = np.zeros_like(display)
-            # Оставляем выделенную область яркой
             dark_mask[ry1:ry2, rx1:rx2] = 1
             display = np.where(dark_mask == 1, display, (display * 0.45).astype(np.uint8))
 
-            # Рисуем рамку вокруг выделенной области
             cv2.rectangle(display, (rx1, ry1), (rx2, ry2), (0, 255, 0), 2)
 
-            # Проверяем, видны ли внутри выделения зеленый сектор и ползунок
             crop = original[ry1:ry2, rx1:rx2]
             has_green = False
             has_white = False
@@ -122,7 +114,6 @@ def select_roi(delay=2):
                 has_green = np.sum(gm) > 20
                 has_white = np.sum(wm) > 5
 
-            # Подсказка рядом с рамкой
             info_text = f"ROI: {rw}x{rh} px"
             if has_green:
                 info_text += " | [OK: Зеленая зона найдена]"
@@ -132,7 +123,6 @@ def select_roi(delay=2):
             cv2.putText(display, info_text, (rx1, max(30, ry1 - 10)),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0) if has_green else (0, 255, 255), 2)
 
-        # Верхняя информационная панель
         banner_h = 70
         banner = np.zeros((banner_h, w_screen, 3), dtype=np.uint8)
         banner[:] = (30, 30, 30)
@@ -143,13 +133,11 @@ def select_roi(delay=2):
         cv2.putText(banner, t1, (20, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
         cv2.putText(banner, t2, (20, 56), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 200), 2)
 
-        # Накладываем плашку сверху
         display[0:banner_h, 0:w_screen] = banner
 
         cv2.imshow(win_name, display)
         key = cv2.waitKey(20) & 0xFF
 
-        # ENTER (13) или SPACE (32) — подтверждение выбора
         if key in [13, 32]:
             if drag_state["has_selection"]:
                 rx1 = min(drag_state["x1"], drag_state["x2"])
@@ -171,7 +159,6 @@ def select_roi(delay=2):
             else:
                 print("[!] Сначала выделите область мышкой (зажмите ЛКМ и потяните)!")
 
-        # ESC (27) или Q — отмена
         elif key in [27, ord('q'), ord('Q')]:
             print("[x] Выбор области отменен.")
             break

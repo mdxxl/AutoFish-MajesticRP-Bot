@@ -18,7 +18,6 @@ user32 = ctypes.windll.user32
 SCREEN_W = user32.GetSystemMetrics(0)
 SCREEN_H = user32.GetSystemMetrics(1)
 
-# Начальные значения
 if SCREEN_W >= 2560 and SCREEN_H >= 1440:
     init_top = 1270
     init_left = 890
@@ -72,7 +71,6 @@ with mss.mss() as sct:
         img = np.array(sct.grab(roi))
         view = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
 
-        # Проверка детекции
         b, g, r = img[:, :, 0], img[:, :, 1], img[:, :, 2]
         green_mask = (g > 150) & (r < 115) & (b < 115)
         green_ys, green_xs = np.where(green_mask)
@@ -84,12 +82,9 @@ with mss.mss() as sct:
             gx1, gx2 = int(np.min(green_xs)), int(np.max(green_xs))
             gy1, gy2 = int(np.min(green_ys)), int(np.max(green_ys))
             
-            # Рамка полосы
             cv2.rectangle(view, (0, max(0, gy1 - 6)), (w, min(h, gy2 + 6)), (80, 80, 80), 1)
-            # Зеленый сектор
             cv2.rectangle(view, (gx1, gy1), (gx2, gy2), (0, 255, 0), 2)
             
-            # Поиск ползунка в полосе
             bar_y1 = max(0, gy1 - 6)
             bar_y2 = min(h, gy2 + 6)
             bar_strip = img[bar_y1:bar_y2, :]
@@ -140,7 +135,6 @@ with mss.mss() as sct:
                 found_screen_x = int(np.min(g_xs))
                 print(f"[АВТОПОИСК] Шкала найдена! Y ~ {found_screen_y}, X ~ {found_screen_x}")
                 
-                # Центрируем ROI вокруг найденной шкалы
                 new_top = max(0, found_screen_y - 60)
                 new_h = 150
                 # Шкала обычно шириной ~720px (2K) или ~540px (1080p)

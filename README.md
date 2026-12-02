@@ -1,4 +1,4 @@
-# Majestic RP Fishing Bot
+# ![Majestic RP Fishing Bot](assets/readme-header.png)
 
 Бот для рыбалки в Majestic RP. Сам забрасывает удочку, следит за поплавком и вываживает рыбу. Улов можно забирать или отпускать ради бонуса EXP — режим переключается на F9.
 

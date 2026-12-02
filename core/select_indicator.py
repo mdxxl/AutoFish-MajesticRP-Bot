@@ -116,12 +116,10 @@ def select_indicator_roi(delay=2):
             rw = rx2 - rx1
             rh = ry2 - ry1
 
-            # Затемнение фона вне рамки
             dark_mask = np.zeros_like(display)
             dark_mask[ry1:ry2, rx1:rx2] = 1
             display = np.where(dark_mask == 1, display, (display * 0.45).astype(np.uint8))
 
-            # Рамка вокруг поплавка
             cv2.rectangle(display, (rx1, ry1), (rx2, ry2), (0, 255, 255), 2)
 
             crop = original[ry1:ry2, rx1:rx2]
@@ -138,7 +136,6 @@ def select_indicator_roi(delay=2):
             cv2.putText(display, info_text, (rx1, max(30, ry1 - 10)),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.65, text_color, 2)
 
-        # Верхний баннер с инструкцией
         banner_h = 70
         banner = np.zeros((banner_h, w_screen, 3), dtype=np.uint8)
         banner[:] = (30, 30, 30)
@@ -154,7 +151,7 @@ def select_indicator_roi(delay=2):
         cv2.imshow(win_name, display)
         key = cv2.waitKey(20) & 0xFF
 
-        if key in [13, 32]:  # ENTER или SPACE
+        if key in [13, 32]:
             if drag_state["has_selection"]:
                 rx1 = min(drag_state["x1"], drag_state["x2"])
                 ry1 = min(drag_state["y1"], drag_state["y2"])

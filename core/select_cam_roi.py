@@ -45,11 +45,9 @@ def select_cam_roi(delay=2):
         sct_img = sct.grab(monitor)
         screenshot = np.array(sct_img)
 
-    # BGRA -> BGR
     original = cv2.cvtColor(screenshot, cv2.COLOR_BGRA2BGR)
     h_screen, w_screen = original.shape[:2]
 
-    # Состояние мыши
     drag_state = {
         "selecting": False,
         "x1": 0, "y1": 0,
@@ -90,7 +88,6 @@ def select_cam_roi(delay=2):
     while True:
         display = original.copy()
 
-        # Если есть выделение или пользователь тянет мышь:
         if drag_state["selecting"] or drag_state["has_selection"]:
             rx1 = min(drag_state["x1"], drag_state["x2"])
             ry1 = min(drag_state["y1"], drag_state["y2"])
@@ -100,22 +97,17 @@ def select_cam_roi(delay=2):
             rw = rx2 - rx1
             rh = ry2 - ry1
 
-            # Затемняем область снаружи рамки
             overlay = display.copy()
             cv2.rectangle(overlay, (0, 0), (w_screen, h_screen), (0, 0, 0), -1)
-            # Возвращаем выбранную область без затемнения
             overlay[ry1:ry2, rx1:rx2] = original[ry1:ry2, rx1:rx2]
             display = cv2.addWeighted(display, 0.35, overlay, 0.65, 0)
 
-            # Зеленая рамка вокруг выбранной зоны
             cv2.rectangle(display, (rx1, ry1), (rx2, ry2), (0, 255, 0), 2)
 
-            # Размеры выделенной области
             info_text = f"{rw} x {rh} px"
             cv2.putText(display, info_text, (rx1 + 5, ry1 - 10 if ry1 > 30 else ry1 + 25),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
 
-        # Верхняя панель с подсказками
         banner_h = 75
         banner = np.zeros((banner_h, w_screen, 3), dtype=np.uint8)
         banner[:] = (20, 20, 20)
@@ -131,7 +123,6 @@ def select_cam_roi(delay=2):
         cv2.imshow(win_name, display)
         key = cv2.waitKey(20) & 0xFF
 
-        # ENTER (13) или SPACE (32) — подтверждение выбора
         if key in [13, 32]:
             if drag_state["has_selection"]:
                 rx1 = min(drag_state["x1"], drag_state["x2"])
@@ -153,7 +144,6 @@ def select_cam_roi(delay=2):
             else:
                 print("[!] Сначала выделите область сбоку экрана мышкой (зажмите ЛКМ и потяните)!")
 
-        # ESC (27) или Q — отмена
         elif key in [27, ord('q'), ord('Q')]:
             print("[x] Выбор зоны слежения за камерой отменен.")
             break

@@ -45,12 +45,11 @@ def select_fish_buttons(delay=2):
     original = cv2.cvtColor(screenshot, cv2.COLOR_BGRA2BGR)
     h_screen, w_screen = original.shape[:2]
 
-    # Состояние выбора
     state = {
         "step": 1,  # 1: выбор "Забрать себе", 2: выбор "Отпустить", 3: подтверждение
         "take_pt": None,
         "release_pt": None,
-        "mode": "take"  # "take" или "release"
+        "mode": "take"
     }
 
     def on_mouse(event, x, y, flags, param):
@@ -75,7 +74,6 @@ def select_fish_buttons(delay=2):
     while True:
         display = original.copy()
 
-        # Отрисовка выбранных точек
         if state["take_pt"]:
             tx, ty = state["take_pt"]
             cv2.circle(display, (tx, ty), 12, (0, 255, 0), -1)
@@ -90,7 +88,6 @@ def select_fish_buttons(delay=2):
             cv2.putText(display, "2. ОТПУСТИТЬ (+1 EX)", (rx - 70, ry - 25), 
                         cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 165, 255), 2)
 
-        # Верхний баннер с инструкциями
         banner_h = 75
         banner = np.zeros((banner_h, w_screen, 3), dtype=np.uint8)
         banner[:] = (30, 30, 30)
@@ -131,10 +128,10 @@ def select_fish_buttons(delay=2):
             state["take_pt"] = None
             state["release_pt"] = None
             print("[i] Точки сброшены. Кликните по кнопке 'Забрать себе' заново.")
-        elif key in [13, 32]:  # ENTER или SPACE
+        elif key in [13, 32]:
             if state["step"] == 3 and state["take_pt"] and state["release_pt"]:
                 result_config = {
-                    "mode": state["mode"],  # "take" или "release"
+                    "mode": state["mode"],
                     "take_pos": [int(state["take_pt"][0]), int(state["take_pt"][1])],
                     "release_pos": [int(state["release_pt"][0]), int(state["release_pt"][1])],
                     # Область для детекции заголовка окна "ВЫ ПОЙМАЛИ РЫБУ"

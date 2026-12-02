@@ -35,7 +35,6 @@ import mss
 import keyboard
 import threading
 
-# Путь к папке модулей и конфигураций
 CORE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "core")
 if CORE_DIR not in sys.path:
     sys.path.insert(0, CORE_DIR)
@@ -47,7 +46,6 @@ from select_cam_roi import load_cam_roi, select_cam_roi, save_cam_roi
 from select_menu_roi import load_menu_config, select_menu_roi, is_menu_present
 from bot_bridge import get_bridge, BotBridge
 
-# ==================== НАСТРОЙКИ СИСТЕМЫ ====================
 
 user32 = ctypes.windll.user32
 kernel32 = ctypes.windll.kernel32
@@ -64,17 +62,14 @@ SELECT_BUTTONS_KEY = 'f10'
 TOGGLE_DEBUG_KEY = 'f11'
 SELECT_CAM_KEY = 'f12'
 
-# Настройки интерфейса
 SHOW_DEBUG_WINDOW = False  # False — чисто консоль (быстрее и без всплывающих окон); True — показывать окно с полоской
 
 
-# Состояния бота
 STATE_CAST = "CAST"                 # Заброс удочки (шкала)
 STATE_WAIT_BITE = "WAIT_BITE"       # Ожидание поклевки (поплавок)
 STATE_REELING = "REELING"           # Вываживание рыбы (движение камеры A/D)
 STATE_CATCH = "CATCH"               # Окно улова (выбор забрать/отпустить, шкала отключена)
 
-# Загрузка координат
 ROI_BAR = load_roi()
 if not ROI_BAR:
     ROI_BAR = {"top": 1160, "left": 900, "width": 760, "height": 70}
@@ -91,7 +86,6 @@ if not FISH_CONFIG:
         "release_pos": [int(SCREEN_W * 0.55), int(SCREEN_H * 0.67)]
     }
 
-# Настройки отслеживания движения рыбы / камеры в фазе вываживания
 CAM_THRESH = 0.18           # Порог чувствительности сдвига dx (0.18 px / 100мс — четко и без ложных переключений)
 
 # Область для отслеживания движения камеры (рекомендуется бок экрана: берег, скалы, горизонт)
@@ -115,7 +109,6 @@ CENTER_CHECK_ROI = {
     "height": int(SCREEN_H * 0.50)
 }
 
-# Быстрый шаблон заголовка "ВЫ ПОЙМАЛИ РЫБУ"
 TITLE_TEMPLATE_PATH = os.path.join(CORE_DIR, "fish_title.png")
 TITLE_DOWN = None
 if os.path.exists(TITLE_TEMPLATE_PATH):
@@ -127,7 +120,6 @@ if os.path.exists(TITLE_TEMPLATE_PATH):
     except Exception:
         TITLE_DOWN = None
 
-# ================= WIN32 DIRECTINPUT И МЫШЬ =================
 
 ULONG_PTR = ctypes.c_ulonglong
 
@@ -297,11 +289,11 @@ class SmoothKeyHolder:
 
                     # Включаем нужную клавишу с гарантированным отключением противоположной
                     if direction == 'D':
-                        key_up(VK_A, A_SCAN)    # Жестко отпускаем A
-                        key_down(VK_D, D_SCAN)  # Зажимаем D
+                        key_up(VK_A, A_SCAN)
+                        key_down(VK_D, D_SCAN)
                     elif direction == 'A':
-                        key_up(VK_D, D_SCAN)    # Жестко отпускаем D
-                        key_down(VK_A, A_SCAN)  # Зажимаем A
+                        key_up(VK_D, D_SCAN)
+                        key_down(VK_A, A_SCAN)
 
                     arrow = "ВЛЕВО -> [D]" if direction == 'D' else "ВПРАВО -> [A]"
                     if old_key is not None:
@@ -489,7 +481,6 @@ def click_at(x, y):
     except Exception:
         pass
 
-# ================= ОБРАБОТКА КАДРОВ =================
 
 def process_bar_frame(frame):
     b, g, r = frame[:, :, 0], frame[:, :, 1], frame[:, :, 2]
@@ -532,7 +523,6 @@ def check_fish_catch_window(sct):
     _, max_val, _, _ = cv2.minMaxLoc(res)
     return max_val > 0.80
 
-# ================= ГЛАВНЫЙ ЦИКЛ =================
 
 def run_bot(bridge=None, stop_event=None):
     global ROI_BAR, ROI_BOBBER, FISH_CONFIG, SHOW_DEBUG_WINDOW, CAM_ROI, ROI_MENU, MENU_TEMPLATE
@@ -572,7 +562,6 @@ def run_bot(bridge=None, stop_event=None):
     debug_window_created = False
     prev_game_active = None
 
-    # Очередь запросов из GUI
     req_toggle_running = [False]
     req_toggle_mode = [False]
 
@@ -587,7 +576,6 @@ def run_bot(bridge=None, stop_event=None):
 
     with mss.mss() as sct:
         while True:
-            # Проверка сигнала завершения потока
             if (stop_event and stop_event.is_set()) or keyboard.is_pressed(EXIT_KEY):
                 key_holder.release_all()
                 print("Завершение работы бота...")
@@ -597,7 +585,6 @@ def run_bot(bridge=None, stop_event=None):
 
             now = time.time()
 
-            # Управление горячими клавишами и запросами из GUI
             if keyboard.is_pressed(TOGGLE_KEY) or req_toggle_running[0]:
                 req_toggle_running[0] = False
                 is_running = not is_running
@@ -673,9 +660,6 @@ def run_bot(bridge=None, stop_event=None):
                     motion_tracker.reset()
                 continue
 
-            # -------------------------------------------------------------
-            # ПРОВЕРКА ФОКУСА ОКНА ИГРЫ
-            # -------------------------------------------------------------
             game_active = is_game_active()
             if prev_game_active is None or game_active != prev_game_active:
                 prev_game_active = game_active
@@ -686,9 +670,6 @@ def run_bot(bridge=None, stop_event=None):
                     else:
                         bridge.sig_log.emit("Core", "Окно GTA V активно! Работа продолжается.", "info")
 
-            # -------------------------------------------------------------
-            # ЛОГИКА ЭТАПОВ РЫБАЛКИ
-            # -------------------------------------------------------------
             if is_running:
                 if not game_active:
                     key_holder.release_all()  # Если свернули игру — сразу глушим клавиши
@@ -697,7 +678,6 @@ def run_bot(bridge=None, stop_event=None):
                         last_inactive_log = now
                     time.sleep(0.05)
                 else:
-                    # 1. ПЕРВЫМ ДЕЛОМ: ПРОВЕРЯЕМ, ОТКРЫТО ЛИ ОКНО ВЫБОРА РЫБЫ
                     is_catch_window = check_fish_catch_window(sct)
 
                     if is_catch_window:
@@ -707,12 +687,10 @@ def run_bot(bridge=None, stop_event=None):
                         if bridge:
                             bridge.sig_state_changed.emit(bot_state, is_running, game_active)
 
-                        # Подгружаем актуальный конфиг
                         reloaded_cfg = load_fish_action_config()
                         if reloaded_cfg:
                             FISH_CONFIG = reloaded_cfg
 
-                        # Выполняем действие с рыбой
                         mode = FISH_CONFIG.get("mode", "take")
                         if mode == "take":
                             tx, ty = FISH_CONFIG["take_pos"]
@@ -731,7 +709,6 @@ def run_bot(bridge=None, stop_event=None):
                                 bridge.sig_fish_updated.emit(caught_count, released_count, mode)
                                 bridge.sig_log.emit("Catch", f"Поймана рыба! Отпущена (+1 EX) [Всего: {released_count} шт.]", "catch")
 
-                        # Ждем, пока окно выбора рыбы исчезнет с экрана
                         wait_start = time.time()
                         while time.time() - wait_start < 2.0:
                             if not check_fish_catch_window(sct):
@@ -747,9 +724,6 @@ def run_bot(bridge=None, stop_event=None):
                             bridge.sig_state_changed.emit(bot_state, is_running, game_active)
                         continue
 
-                    # -------------------------------------------------------------
-                    # 2. ПРОВЕРКА НАЛИЧИЯ НИЖНЕГО МЕНЮ СНАРЯЖЕНИЯ
-                    # -------------------------------------------------------------
                     if ROI_MENU and MENU_TEMPLATE is not None:
                         if now - last_menu_check >= 0.25:
                             last_menu_check = now
@@ -778,9 +752,6 @@ def run_bot(bridge=None, stop_event=None):
                             else:
                                 menu_missing_since = None
 
-                    # -------------------------------------------------------------
-                    # 3. ЭТАП 1: ЗАБРОС УДОЧКИ (ШКАЛА)
-                    # -------------------------------------------------------------
                     if bot_state == STATE_CAST:
                         if now >= state_timer:
                             sct_img = sct.grab(ROI_BAR)
@@ -800,9 +771,6 @@ def run_bot(bridge=None, stop_event=None):
                                         bridge.sig_state_changed.emit(bot_state, is_running, game_active)
                                         bridge.sig_log.emit("Vision", f"Попадание по шкале ({slider_x})! Ждём поклёвку...", "info")
 
-                    # -------------------------------------------------------------
-                    # 3. ЭТАП 2: ОЖИДАНИЕ ПУЗЫРЬКОВ (ПОДСЕЧКА)
-                    # -------------------------------------------------------------
                     elif bot_state == STATE_WAIT_BITE:
                         if now > state_timer:
                             sct_bobber = sct.grab(ROI_BOBBER)
@@ -810,7 +778,7 @@ def run_bot(bridge=None, stop_event=None):
                             is_bite, bubbles = detect_bubbles_in_crop(bobber_crop)
 
                             if is_bite:
-                                press_space()  # Подсечка пробелом
+                                press_space()
                                 last_hit_flash = now
                                 print(f"[{time.strftime('%H:%M:%S')}] [2. ПОДСЕЧКА] Клев! Пузырьков: {bubbles}. Нажат ПРОБЕЛ!")
                                 bot_state = STATE_REELING
@@ -823,9 +791,6 @@ def run_bot(bridge=None, stop_event=None):
                                     bridge.sig_state_changed.emit(bot_state, is_running, game_active)
                                     bridge.sig_log.emit("Success", f"Поклёвка! Пузырьков: {bubbles}. Подсечка [SPACE]!", "success")
 
-                    # -------------------------------------------------------------
-                    # 4. ЭТАП 3: ВЫВАЖИВАНИЕ (ТРЕКИНГ КАМЕРЫ A/D)
-                    # -------------------------------------------------------------
                     elif bot_state == STATE_REELING:
                         if now > state_timer:
                             # Замер каждые 25 мс
@@ -860,9 +825,6 @@ def run_bot(bridge=None, stop_event=None):
                                     bridge.sig_state_changed.emit(bot_state, is_running, game_active)
                                     bridge.sig_log.emit("Safety", "Рыба сорвалась (тишина 10 сек). Готовы к забросу.", "warn")
 
-            # -------------------------------------------------------------
-            # ОКНО ОТЛАДКИ (ЕСЛИ ВКЛЮЧЕНО)
-            # -------------------------------------------------------------
             if SHOW_DEBUG_WINDOW:
                 sct_img = sct.grab(ROI_BAR)
                 frame = np.array(sct_img)
