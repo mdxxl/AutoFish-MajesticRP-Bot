@@ -571,8 +571,8 @@ def run_bot(bridge=None, stop_event=None):
         bridge.sig_request_toggle_mode.connect(lambda: req_toggle_mode.__setitem__(0, True))
         bridge.sig_fish_updated.emit(0, 0, FISH_CONFIG["mode"])
         bridge.sig_state_changed.emit(bot_state, is_running, is_game_active())
-        bridge.sig_log.emit("Core", f"Клиент успешно подключен к окну Majestic RP ({SCREEN_W}x{SCREEN_H})", "info")
-        bridge.sig_log.emit("Vision", "Калибровка зон (шкала, поплавок, камера): [OK]", "info")
+        bridge.sig_log.emit("Core", f"Клиент подключен к окну Majestic RP ({SCREEN_W}x{SCREEN_H})", "info")
+        bridge.sig_log.emit("Vision", "Калибровка зон завершена: шкала, поплавок, камера", "info")
 
     with mss.mss() as sct:
         while True:
@@ -595,7 +595,7 @@ def run_bot(bridge=None, stop_event=None):
                     motion_tracker.reset()
                 if bridge:
                     bridge.sig_state_changed.emit(bot_state, is_running, is_game_active())
-                    bridge.sig_log.emit("Status", f"Сессия: {status_msg}", "info")
+                    bridge.sig_log.emit("Status", "Сессия запущена" if is_running else "Сессия на паузе", "info")
                 menu_missing_since = None
                 time.sleep(0.3)
 
@@ -612,7 +612,7 @@ def run_bot(bridge=None, stop_event=None):
                 req_toggle_mode[0] = False
                 FISH_CONFIG["mode"] = "release" if FISH_CONFIG["mode"] == "take" else "take"
                 save_fish_action_config(FISH_CONFIG)
-                mode_ru = "ЗАБИРАТЬ СЕБЕ" if FISH_CONFIG["mode"] == "take" else "ОТПУСКАТЬ (+1 EX)"
+                mode_ru = "Забирать себе" if FISH_CONFIG["mode"] == "take" else "Отпускать (+1 EX)"
                 print(f"[{time.strftime('%H:%M:%S')}] [F9] Режим улова изменен на: [{mode_ru}]")
                 if bridge:
                     bridge.sig_fish_updated.emit(caught_count, released_count, FISH_CONFIG["mode"])
@@ -668,7 +668,7 @@ def run_bot(bridge=None, stop_event=None):
                     if not game_active:
                         bridge.sig_log.emit("Safety", "Окно GTA V не в фокусе (Alt-Tab). Ввод приостановлен.", "warn")
                     else:
-                        bridge.sig_log.emit("Core", "Окно GTA V активно! Работа продолжается.", "info")
+                        bridge.sig_log.emit("Core", "Окно GTA V снова активно. Работа продолжается.", "info")
 
             if is_running:
                 if not game_active:
@@ -699,7 +699,7 @@ def run_bot(bridge=None, stop_event=None):
                             print(f"[{time.strftime('%H:%M:%S')}] [4. УЛОВ] Блокировка шкалы. Клик: 'Забрать себе' ({tx}, {ty}) [Всего: {caught_count}]")
                             if bridge:
                                 bridge.sig_fish_updated.emit(caught_count, released_count, mode)
-                                bridge.sig_log.emit("Catch", f"Поймана рыба! Забрана себе в садок [Всего: {caught_count} шт.]", "catch")
+                                bridge.sig_log.emit("Catch", f"Поймана рыба. Забрана в садок [Всего: {caught_count} шт.]", "catch")
                         else:
                             rx, ry = FISH_CONFIG["release_pos"]
                             click_at(rx, ry)
@@ -707,7 +707,7 @@ def run_bot(bridge=None, stop_event=None):
                             print(f"[{time.strftime('%H:%M:%S')}] [4. УЛОВ] Блокировка шкалы. Клик: 'Отпустить (+1 EX)' ({rx}, {ry}) [Всего: {released_count}]")
                             if bridge:
                                 bridge.sig_fish_updated.emit(caught_count, released_count, mode)
-                                bridge.sig_log.emit("Catch", f"Поймана рыба! Отпущена (+1 EX) [Всего: {released_count} шт.]", "catch")
+                                bridge.sig_log.emit("Catch", f"Поймана рыба. Отпущена (+1 EX) [Всего: {released_count} шт.]", "catch")
 
                         wait_start = time.time()
                         while time.time() - wait_start < 2.0:
@@ -741,7 +741,7 @@ def run_bot(bridge=None, stop_event=None):
                                     print(f"[{time.strftime('%H:%M:%S')}] Бот автоматически переведен на || ПАУЗУ || (F5 для возобновления)\n")
                                     if bridge:
                                         bridge.sig_state_changed.emit(bot_state, False, game_active)
-                                        bridge.sig_log.emit("HUD", f"Нижнее меню пропало! Авто-пауза (сходство: {score:.2f})", "warn")
+                                        bridge.sig_log.emit("HUD", f"Нижнее меню пропало. Авто-пауза (сходство: {score:.2f})", "warn")
                                     try:
                                         import winsound
                                         winsound.Beep(1000, 200)
@@ -769,7 +769,7 @@ def run_bot(bridge=None, stop_event=None):
                                     print(f"[{time.strftime('%H:%M:%S')}] [2. ПОПЛАВОК] Ожидание падения поплавка в воду...")
                                     if bridge:
                                         bridge.sig_state_changed.emit(bot_state, is_running, game_active)
-                                        bridge.sig_log.emit("Vision", f"Попадание по шкале ({slider_x})! Ждём поклёвку...", "info")
+                                        bridge.sig_log.emit("Vision", f"Попадание по шкале ({slider_x}). Ждём поклёвку", "info")
 
                     elif bot_state == STATE_WAIT_BITE:
                         if now > state_timer:
@@ -789,7 +789,7 @@ def run_bot(bridge=None, stop_event=None):
                                 print(f"[{time.strftime('%H:%M:%S')}] [3. ВЫВАЖИВАНИЕ] Начало борьбы (камера влево -> D, вправо -> A)...")
                                 if bridge:
                                     bridge.sig_state_changed.emit(bot_state, is_running, game_active)
-                                    bridge.sig_log.emit("Success", f"Поклёвка! Пузырьков: {bubbles}. Подсечка [SPACE]!", "success")
+                                    bridge.sig_log.emit("Success", f"Поклёвка. Пузырьков: {bubbles}. Подсечка [SPACE]", "success")
 
                     elif bot_state == STATE_REELING:
                         if now > state_timer:
