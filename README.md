@@ -11,7 +11,7 @@
 ## Интерфейс
 
 <p align="center">
-  <img src="assets/overlay-preview.png" width="760" alt="Оверлей Majestic RP Fishing Bot">
+  <img src="assets/overlay.png" width="760" alt="Оверлей Majestic RP Fishing Bot">
 </p>
 
 ## Как это работает
